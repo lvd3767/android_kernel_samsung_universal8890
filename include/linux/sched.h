@@ -1646,6 +1646,11 @@ struct task_struct {
 #ifdef CONFIG_MEMCG_KMEM
 	unsigned memcg_kmem_skip_account:1;
 #endif
+#ifdef CONFIG_LRU_GEN
+	/* whether the LRU algorithm may apply to this access */
+	unsigned			in_lru_fault:1;
+#endif
+
 #ifdef CONFIG_COMPAT_BRK
 	unsigned brk_randomized:1;
 #endif
