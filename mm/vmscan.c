@@ -1603,18 +1603,14 @@ putback_inactive_pages(struct lruvec *lruvec, struct list_head *page_list)
 		lruvec = mem_cgroup_page_lruvec(page, zone);
 
 		SetPageLRU(page);
-		lru = page_lru(page);
-		add_page_to_lru_list(page, lruvec, lru);
 
-		if (is_active_lru(lru)) {
-			int file = is_file_lru(lru);
-			int numpages = hpage_nr_pages(page);
-			reclaim_stat->recent_rotated[file] += numpages;
-		}
-		if (put_page_testzero(page)) {
+		/*
+		 * A page that lost its last reference while isolated must be
+		 * freed without going back on an LRU list: lru_gen_del_page()
+		 * would re-stamp PG_active on it.
+		 */
+		if (unlikely(put_page_testzero(page))) {
 			__ClearPageLRU(page);
-			del_page_from_lru_list(page, lruvec, lru);
-			/* lru_gen_del_page() may set PG_active again */
 			__ClearPageActive(page);
 
 			if (unlikely(PageCompound(page))) {
@@ -1624,7 +1620,18 @@ putback_inactive_pages(struct lruvec *lruvec, struct list_head *page_list)
 				spin_lock_irq(&zone->lru_lock);
 			} else
 				list_add(&page->lru, &pages_to_free);
+			continue;
 		}
+
+		lru = page_lru(page);
+		add_page_to_lru_list(page, lruvec, lru);
+
+		if (is_active_lru(lru)) {
+			int file = is_file_lru(lru);
+			int numpages = hpage_nr_pages(page);
+			reclaim_stat->recent_rotated[file] += numpages;
+		}
+
 	}
 
 	/*
