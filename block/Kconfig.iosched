@@ -21,6 +21,14 @@ config IOSCHED_DEADLINE
 	  a new point in the service tree and doing a batch of IO from there
 	  in case of expiry.
 
+config IOSCHED_CPQ
+	tristate "CPQ I/O scheduler"
+	default n
+	---help---
+	  Priority queue scheduler with foreground and background groups,
+	  request deadlines and priority aging. Select it at runtime with
+	  /sys/block/<dev>/queue/scheduler.
+
 config IOSCHED_CFQ
 	tristate "CFQ I/O scheduler"
 	default y
