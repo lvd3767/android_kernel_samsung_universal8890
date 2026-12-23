@@ -60,6 +60,9 @@ choice
 	config DEFAULT_CFQ
 		bool "CFQ" if IOSCHED_CFQ=y
 
+	config DEFAULT_CPQ
+		bool "CPQ" if IOSCHED_CPQ=y
+
 	config DEFAULT_NOOP
 		bool "No-op"
 
@@ -69,6 +72,7 @@ config DEFAULT_IOSCHED
 	string
 	default "deadline" if DEFAULT_DEADLINE
 	default "cfq" if DEFAULT_CFQ
+	default "cpq" if DEFAULT_CPQ
 	default "noop" if DEFAULT_NOOP
 
 endmenu
